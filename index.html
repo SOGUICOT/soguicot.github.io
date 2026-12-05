@@ -95,7 +95,7 @@
         .card-bureau { border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border-radius: 16px; background: #fff; transition: transform 0.35s ease, box-shadow 0.35s ease; overflow: hidden; }
         .card-bureau:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0, 51, 102, 0.08); }
         .card-header-custom { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; font-weight: 700; font-size: 1.15rem; padding: 18px 0; letter-spacing: 1px; text-transform: uppercase; }
-        .dynamic-img-container { width: 120px; height: 120px; background-color: #f3f4f6; border: 4px solid #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-radius: 12px; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: #d1d5db; font-size: 3rem; transition: all 0.35s ease; overflow: hidden; background-size: cover; background-position: center; cursor: pointer; position: relative; }
+        .dynamic-img-container { width: 120px; height: 120px; background-color: #f3f4f6; border: 4px solid #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-radius: 12px; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: #d1d5db; font-size: 3rem; transition: all 0.35s ease; overflow: hidden; background-size: cover; background-position: center 15%; cursor: pointer; position: relative; }
         .dynamic-img-container::before { content: "\f0f1"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; color: rgba(0,0,0,0.04); font-size: 4rem; z-index: 0; }
         .dynamic-img-container:hover { transform: scale(1.06); border-color: var(--accent-color); }
         .dynamic-img-container.large { width: 155px; height: 155px; font-size: 3.8rem; }
@@ -386,7 +386,7 @@
                                     <button class="btn-profil-badge btn-bio-trigger" data-role="photo-rel2">Profil</button>
                                 </div>
                                 <div class="col-md-4 col-sm-6 text-center">
-                                    <div class="dynamic-img-container btn-bio-trigger" id="photo-rel3" style="background-image: url('hawa.jpg');" data-role="photo-rel3" data-name="Dr Hawa Lamarana Diallo" data-title="Relations Extérieures"></div>
+                                    <div class="dynamic-img-container btn-bio-trigger" id="photo-rel3" data-role="photo-rel3" data-name="Dr Hawa Lamarana Diallo" data-title="Relations Extérieures"></div>
                                     <div class="profile-name">Dr Hawa L. Diallo</div>
                                     <button class="btn-profil-badge btn-bio-trigger" data-role="photo-rel3">Profil</button>
                                 </div>
@@ -403,7 +403,7 @@
                             <h4 class="text-center mb-4 font-serif" style="color: var(--primary-color);">Cellule Formation</h4>
                             <div class="row g-4 justify-content-center mb-5">
                                 <div class="col-xl-3 col-md-6 text-center">
-                                    <div class="dynamic-img-container large mx-auto btn-bio-trigger" id="photo-form1" style="background-image: url('moustapha.jpg');" data-role="photo-form1" data-name="Dr Mamadou Moustapha Diallo" data-title="Formation"></div>
+                                    <div class="dynamic-img-container large mx-auto btn-bio-trigger" id="photo-form1" data-role="photo-form1" data-name="Dr Mamadou Moustapha Diallo" data-title="Formation"></div>
                                     <div class="profile-name">Dr M. Moustapha Diallo</div>
                                     <button class="btn-profil-badge btn-bio-trigger" data-role="photo-form1">Profil</button>
                                 </div>
@@ -701,12 +701,34 @@
     <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- NORA ENGINE : SOGUICOT OS V2.2 (Avec Compte à Rebours) -->
+    <!-- NORA ENGINE : SOGUICOT OS V2.3 (Auto-détection photos GitHub) -->
     <script>
         const SoguicotEngine = (function() {
             const FIREBASE_CONFIG = { apiKey: "VOTRE_API_KEY_ICI", authDomain: "VOTRE_PROJET.firebaseapp.com", projectId: "VOTRE_PROJET" };
             const MAX_PDF_SIZE = 700 * 1024;
             let db = null, isCloudActive = false;
+
+            // Correspondance exacte des fichiers photos sur GitHub
+            const GITHUB_PHOTOS = {
+                'photo-president': ['lamah.jpg', 'WhatsApp%20Image%202026-09-21%20at%2014.24.20.jpeg'],
+                'photo-sg': ['lamine.jpg'],
+                'photo-tres1': ['nouhou.jpg'],
+                'photo-tres2': ['rouguiatou.jpg'],
+                'photo-rel1': ['sory.jpg'],
+                'photo-rel2': ['amira.jpg'],
+                'photo-rel3': ['hawa.jpg'],
+                'photo-form1': ['moustapha.jpg'],
+                'photo-form2': ['tafsir.jpg'],
+                'photo-form3': ['fode.jpg'],
+                'photo-form4': ['alpha.jpg'],
+                'photo-info1': ['abdoulaye.jpg'],
+                'photo-info2': ['tanou.jpg'],
+                'photo-sec1': ['abraham.jpg'],
+                'photo-sec2': ['patrick.jpg'],
+                'photo-sec3': ['samake.jpg']
+            };
+
+            const detectedGithubPhotos = {};
 
             const els = {
                 year: document.getElementById('current-year'),
@@ -736,21 +758,15 @@
             const initCountdown = () => {
                 const congresDate = new Date('October 12, 2027 08:00:00').getTime();
                 const update = () => {
-                    const now = new Date().getTime();
-                    const diff = congresDate - now;
+                    const diff = congresDate - Date.now();
                     if (diff <= 0) {
                         document.getElementById('countdown').innerHTML = '<div class="col-12 fw-bold text-warning">Le congrès a débuté !</div>';
                         return;
                     }
-                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                    const secs = Math.floor((diff % (1000 * 60)) / 1000);
-
-                    document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-                    document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-                    document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
-                    document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+                    document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                    document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                    document.getElementById('cd-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                    document.getElementById('cd-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
                 };
                 update();
                 setInterval(update, 1000);
@@ -776,11 +792,24 @@
                 reader.readAsDataURL(file);
             });
 
-            const getHardcodedImage = (roleId) => {
-                if (roleId === 'photo-form1') return 'moustapha.jpg';
-                if (roleId === 'photo-rel3') return 'hawa.jpg';
-                if (roleId === 'photo-president') return 'WhatsApp%20Image%202026-09-21%20at%2014.24.20.jpeg';
-                return null;
+            // Vérifie silencieusement si une photo existe sur GitHub pour un membre donné
+            const resolveGithubPhoto = (roleId, candidates, index = 0) => {
+                if (!candidates || index >= candidates.length) return;
+                const url = candidates[index];
+                const probe = new Image();
+                probe.onload = () => {
+                    detectedGithubPhotos[roleId] = url;
+                    const photos = JSON.parse(localStorage.getItem('sog_photos') || '{}');
+                    if (!photos[roleId]) {
+                        const el = document.getElementById(roleId);
+                        if (el) {
+                            if (el.tagName === 'IMG') el.src = url;
+                            else el.style.backgroundImage = `url('${url}')`;
+                        }
+                    }
+                };
+                probe.onerror = () => resolveGithubPhoto(roleId, candidates, index + 1);
+                probe.src = url;
             };
 
             const loadSelectedBio = () => {
@@ -793,10 +822,14 @@
                 document.querySelectorAll('.dynamic-img-container, .president-img').forEach(el => {
                     const role = el.id;
                     if (!role) return;
-                    const src = photos[role] || getHardcodedImage(role);
-                    if (src) {
-                        if (el.tagName === 'IMG') el.src = src;
-                        else el.style.backgroundImage = `url('${src}')`;
+                    if (photos[role]) {
+                        if (el.tagName === 'IMG') el.src = photos[role];
+                        else el.style.backgroundImage = `url('${photos[role]}')`;
+                    } else if (detectedGithubPhotos[role]) {
+                        if (el.tagName === 'IMG') el.src = detectedGithubPhotos[role];
+                        else el.style.backgroundImage = `url('${detectedGithubPhotos[role]}')`;
+                    } else if (GITHUB_PHOTOS[role]) {
+                        resolveGithubPhoto(role, GITHUB_PHOTOS[role]);
                     }
                 });
             };
@@ -808,7 +841,7 @@
                 document.getElementById('bio-role').textContent = titre;
                 document.getElementById('bio-text').innerHTML = bios[roleId] ? sanitize(bios[roleId]) : "<em>Biographie en cours de rédaction.</em>";
                 const imgContainer = document.getElementById('bio-img-container');
-                const src = photos[roleId] || getHardcodedImage(roleId);
+                const src = photos[roleId] || detectedGithubPhotos[roleId] || null;
                 imgContainer.innerHTML = '';
                 if (src) imgContainer.style.backgroundImage = `url('${src}')`;
                 else { imgContainer.style.backgroundImage = 'none'; imgContainer.innerHTML = '<i class="fas fa-user-md"></i>'; }
